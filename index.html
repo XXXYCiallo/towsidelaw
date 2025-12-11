@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二分法求函数近似解（最终优化版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(255,255,255,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .input-item {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #2d2d2d;
+            color: #ffffff;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64,158,255,0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        #checkBtn {
+            background-color: #409eff;
+        }
+
+        #checkBtn:hover {
+            background-color: #337ecc;
+        }
+
+        #solveBtn {
+            background-color: #67c23a;
+        }
+
+        #solveBtn:hover {
+            background-color: #529b2e;
+        }
+
+        .check-result {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success {
+            background-color: #1e3a10;
+            color: #85ce61;
+            border: 1px solid #3a5f20;
+        }
+
+        .error {
+            background-color: #3a1010;
+            color: #f56c6c;
+            border: 1px solid #5f2020;
+        }
+
+        .info {
+            background-color: #102a3a;
+            color: #409eff;
+            border: 1px solid #204f70;
+        }
+
+        .expand-options {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 10px 0;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+
+        .expand-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: #e0e0e0;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #409eff;
+            background-color: #2d2d2d;
+        }
+
+        #graphArea {
+            height: 400px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #2d2d2d;
+            width: 100%;
+        }
+
+        #funcChart {
+            width: 100%;
+            height: 100%;
+        }
+
+        #processArea {
+            margin-bottom: 20px;
+            display: none;
+            width: 100%;
+        }
+
+        #processArea h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        #processContent {
+            padding: 15px;
+            background-color: #2d2d2d;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #e0e0e0;
+            border: 1px solid #333;
+        }
+
+        #resultArea {
+            padding: 15px;
+            background-color: #2d2d2d;
+            border-radius: 4px;
+            border: 1px solid #333;
+            display: none;
+        }
+
+        #resultArea h3 {
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        #resultText {
+            font-size: 15px;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .math-keyboard {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #252525;
+            border-radius: 6px;
+            border: 1px solid #333;
+        }
+
+        .math-keyboard h4 {
+            color: #e0e0e0;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+        }
+
+        .key-btn {
+            flex: 1;
+            min-width: 40px;
+            padding: 8px 5px;
+            background-color: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 13px;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+
+        .key-btn:hover {
+            background-color: #409eff;
+            border-color: #409eff;
+        }
+
+        .key-btn.func {
+            background-color: #1a4b8c;
+            border-color: #2a5b9c;
+        }
+
+        .key-btn.operator {
+            background-color: #4a2a8c;
+            border-color: #5a3a9c;
+        }
+
+        .key-btn.constant {
+            background-color: #8c2a4a;
+            border-color: #9c3a5a;
+        }
+
+        .key-btn.clear {
+            background-color: #8c4a2a;
+            border-color: #9c5a3a;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d2d2d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            .key-btn {
+                min-width: 30px;
+                padding: 6px 3px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>二分法求函数近似解</h1>
+        
+        <div class="input-group">
+            <div class="left-input">
+                <div class="input-item">
+                    <label for="epsilon">精确度 ε</label>
+                    <input type="number" id="epsilon" value="0.01" step="0.001">
+                </div>
+                <div class="input-item">
+                    <label for="a">区间左端点 a</label>
+                    <input type="number" id="a" value="-2" step="0.1">
+                </div>
+                <div class="input-item">
+                    <label for="b">区间右端点 b</label>
+                    <input type="number" id="b" value="-1" step="0.1">
+                </div>
+            </div>
+            <div class="right-input">
+                <div class="input-item">
+                    <label for="func">函数 f(x) (支持科学表达式)</label>
+                    <!-- 核心修改：清空默认value，只保留placeholder -->
+                    <input type="text" id="func" value="" placeholder="点击下方科学键盘插入符号/函数">
+                    
+                    <div class="math-keyboard">
+                        <h4>科学数学键盘</h4>
+                        <div class="keyboard-row">
+                            <button class="key-btn func" data-key="sin(x)">sin()</button>
+                            <button class="key-btn func" data-key="cos(x)">cos()</button>
+                            <button class="key-btn func" data-key="tan(x)">tan()</button>
+                            <button class="key-btn func" data-key="sqrt(x)">sqrt()</button>
+                            <button class="key-btn func" data-key="log(x)">log()</button>
+                            <button class="key-btn func" data-key="ln(x)">ln()</button>
+                            <button class="key-btn func" data-key="exp(x)">exp()</button>
+                        </div>
+                        <div class="keyboard-row">
+                            <button class="key-btn operator" data-key="+">+</button>
+                            <button class="key-btn operator" data-key="-">-</button>
+                            <button class="key-btn operator" data-key="*">×</button>
+                            <button class="key-btn operator" data-key="/">÷</button>
+                            <button class="key-btn operator" data-key="^">^</button>
+                            <button class="key-btn operator" data-key="(">(</button>
+                            <button class="key-btn operator" data-key=")">)</button>
+                        </div>
+                        <div class="keyboard-row">
+                            <button class="key-btn constant" data-key="π">π</button>
+                            <button class="key-btn constant" data-key="e">e</button>
+                            <button class="key-btn" data-key="0">0</button>
+                            <button class="key-btn" data-key="1">1</button>
+                            <button class="key-btn" data-key="2">2</button>
+                            <button class="key-btn" data-key="3">3</button>
+                            <button class="key-btn" data-key="x">x</button>
+                        </div>
+                        <div class="keyboard-row">
+                            <button class="key-btn" data-key="4">4</button>
+                            <button class="key-btn" data-key="5">5</button>
+                            <button class="key-btn" data-key="6">6</button>
+                            <button class="key-btn" data-key="7">7</button>
+                            <button class="key-btn" data-key="8">8</button>
+                            <button class="key-btn" data-key="9">9</button>
+                            <button class="key-btn clear" id="clearFunc">清空</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button id="checkBtn">校验条件</button>
+                    <button id="solveBtn">计算近似解</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="checkResult" class="check-result"></div>
+
+        <div class="expand-options">
+            <label class="expand-item">
+                <input type="checkbox" id="showGraph" checked>
+                <span>显示函数图像</span>
+            </label>
+            <label class="expand-item">
+                <input type="checkbox" id="showProcess" checked>
+                <span>显示计算过程</span>
+            </label>
+        </div>
+
+        <div id="graphArea">
+            <canvas id="funcChart"></canvas>
+        </div>
+
+        <div id="processArea">
+            <h3>计算过程</h3>
+            <div id="processContent"></div>
+        </div>
+
+        <div id="resultArea">
+            <h3>近似解结果</h3>
+            <p id="resultText"></p>
+        </div>
+    </div>
+
+    <script>
+        const epsilonInput = document.getElementById('epsilon');
+        const aInput = document.getElementById('a');
+        const bInput = document.getElementById('b');
+        const funcInput = document.getElementById('func');
+        const checkBtn = document.getElementById('checkBtn');
+        const solveBtn = document.getElementById('solveBtn');
+        const checkResult = document.getElementById('checkResult');
+        const showGraph = document.getElementById('showGraph');
+        const showProcess = document.getElementById('showProcess');
+        const graphArea = document.getElementById('graphArea');
+        const processArea = document.getElementById('processArea');
+        const processContent = document.getElementById('processContent');
+        const resultArea = document.getElementById('resultArea');
+        const resultText = document.getElementById('resultText');
+        const clearFuncBtn = document.getElementById('clearFunc');
+        const canvas = document.getElementById('funcChart');
+        const ctx = canvas.getContext('2d');
+        let canvasWidth, canvasHeight;
+        // 核心修改：初始函数字符串置空
+        let lastDrawData = { a: -2, b: -1, funcStr: '' };
+
+        // 科学键盘输入逻辑
+        function insertToFuncInput(text) {
+            const input = funcInput;
+            const startPos = input.selectionStart;
+            const endPos = input.selectionEnd;
+            const currentValue = input.value;
+
+            input.value = currentValue.substring(0, startPos) + text + currentValue.substring(endPos);
+            
+            if (text.includes('()')) {
+                input.selectionStart = input.selectionEnd = startPos + text.length - 1;
+            } else {
+                input.selectionStart = input.selectionEnd = startPos + text.length;
+            }
+            
+            input.focus();
+        }
+
+        document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const keyValue = btn.getAttribute('data-key');
+                insertToFuncInput(keyValue);
+            });
+        });
+
+        clearFuncBtn.addEventListener('click', () => {
+            funcInput.value = '';
+            funcInput.focus();
+        });
+
+        // 适配canvas尺寸（确保宽度100%）
+        function resizeCanvas() {
+            canvasWidth = graphArea.clientWidth;
+            canvasHeight = graphArea.clientHeight;
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+        }
+
+        // 核心修复：函数解析（自动补全数字与x之间的乘号）
+        function calcFunc(x, funcStr) {
+            try {
+                let safeStr = funcStr
+                    // 修复1：处理"2x"→"2*x"、"x2"→"x*2"
+                    .replace(/(\d+)x/g, '$1*x')
+                    .replace(/x(\d+)/g, 'x*$1')
+                    // 原有替换规则
+                    .replace(/π/g, 'Math.PI')
+                    .replace(/e/g, 'Math.E')
+                    .replace(/sin/g, 'Math.sin')
+                    .replace(/cos/g, 'Math.cos')
+                    .replace(/tan/g, 'Math.tan')
+                    .replace(/sqrt/g, 'Math.sqrt')
+                    .replace(/log/g, 'Math.log10')
+                    .replace(/ln/g, 'Math.log')
+                    .replace(/exp/g, 'Math.exp')
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/\^/g, '**')
+                    .replace(/[^0-9x+\-*/().\sMathPIElog10sin cos tan sqrt exp]/gi, '');
+                
+                return new Function('x', `
+                    with (Math) {
+                        return ${safeStr};
+                    }
+                `)(x);
+            } catch (e) {
+                showCheckResult(`函数计算错误: ${e.message}`, 'error');
+                return NaN;
+            }
+        }
+
+        function showCheckResult(msg, type = 'info') {
+            checkResult.textContent = msg;
+            checkResult.className = `check-result ${type}`;
+            checkResult.style.display = 'block';
+        }
+
+        function findValidIntegerInterval(funcStr) {
+            const searchRange = { min: -10, max: 10 };
+            let prevX = searchRange.min;
+            let prevF = calcFunc(prevX, funcStr);
+
+            if (isNaN(prevF)) return null;
+
+            for (let x = searchRange.min + 1; x <= searchRange.max; x++) {
+                const currF = calcFunc(x, funcStr);
+                if (isNaN(currF)) continue;
+
+                if (prevF * currF < 0) {
+                    return { a: prevX, b: x };
+                }
+
+                if (currF === 0) {
+                    return { a: x - 1, b: x + 1 };
+                }
+
+                prevX = x;
+                prevF = currF;
+            }
+
+            return null;
+        }
+
+        checkBtn.addEventListener('click', () => {
+            const a = parseFloat(aInput.value);
+            const b = parseFloat(bInput.value);
+            const funcStr = funcInput.value.trim();
+
+            if (isNaN(a) || isNaN(b) || a >= b) {
+                showCheckResult('区间输入错误: a必须是小于b的有效数字', 'error');
+                return;
+            }
+            if (!funcStr) {
+                showCheckResult('函数表达式不能为空', 'error');
+                return;
+            }
+
+            const fA = calcFunc(a, funcStr);
+            const fB = calcFunc(b, funcStr);
+            if (isNaN(fA) || isNaN(fB)) return;
+
+            if (fA * fB > 0) {
+                showCheckResult(`当前区间[${a}, ${b}]无零点（f(${a})=${fA.toFixed(4)}, f(${b})=${fB.toFixed(4)}），正在自动查找有效整数区间...`, 'info');
+                
+                const validInterval = findValidIntegerInterval(funcStr);
+                if (validInterval) {
+                    aInput.value = validInterval.a;
+                    bInput.value = validInterval.b;
+                    showCheckResult(`当前区间[${a}, ${b}]无零点，已自动找到有效整数区间[${validInterval.a}, ${validInterval.b}]（满足f(${validInterval.a})*f(${validInterval.b})<0），请重新校验/计算`, 'success');
+                } else {
+                    showCheckResult(`当前区间[${a}, ${b}]无零点，且在[-10,10]范围内未找到满足条件的整数区间（函数可能无实根）`, 'error');
+                }
+            } else if (fA * fB === 0) {
+                showCheckResult(`f(${fA === 0 ? a : b}) = 0，该点即为函数零点`, 'success');
+            } else {
+                showCheckResult(`f(${a}) = ${fA.toFixed(4)}, f(${b}) = ${fB.toFixed(4)}，乘积<0，满足二分法条件（区间内有奇数个零点）`, 'success');
+            }
+        });
+
+        // 修复图像渲染：移除坐标轴文本，确保所有绘制在画布内
+        function drawGraph(a, b, funcStr) {
+            if (!funcStr || isNaN(a) || isNaN(b) || a >= b || !showGraph.checked) {
+                graphArea.style.display = 'none';
+                return;
+            }
+            
+            lastDrawData = { a, b, funcStr };
+            graphArea.style.display = 'block';
+            resizeCanvas();
+
+            ctx.save();
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            ctx.fillStyle = '#2d2d2d';
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+            
+            // 固定边距，避免内容溢出
+            const padding = { left: 40, right: 20, top: 20, bottom: 40 };
+            const plotWidth = canvasWidth - padding.left - padding.right;
+            const plotHeight = canvasHeight - padding.top - padding.bottom;
+
+            const xMin = a - 2;
+            const xMax = b + 2;
+            const xRange = xMax - xMin;
+            
+            const yValues = [];
+            for (let x = xMin; x <= xMax; x += 0.1) {
+                const y = calcFunc(x, funcStr);
+                if (!isNaN(y) && isFinite(y)) yValues.push(y);
+            }
+            const yMin = yValues.length ? Math.min(...yValues) - 1 : -3;
+            const yMax = yValues.length ? Math.max(...yValues) + 1 : 3;
+            const yRange = yMax - yMin;
+
+            const toPlotX = (x) => padding.left + (x - xMin) * plotWidth / xRange;
+            const toPlotY = (y) => canvasHeight - padding.bottom - (y - yMin) * plotHeight / yRange;
+
+            const yZero = toPlotY(0);
+            const xZero = toPlotX(0);
+
+            // 绘制坐标轴
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, yZero);
+            ctx.lineTo(canvasWidth - padding.right, yZero);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(xZero, padding.top);
+            ctx.lineTo(xZero, canvasHeight - padding.bottom);
+            ctx.stroke();
+
+            // 绘制刻度（仅在画布内）
+            ctx.fillStyle = '#cccccc';
+            ctx.font = '12px Microsoft Yahei';
+            ctx.textBaseline = 'middle';
+
+            // X轴刻度
+            for (let x = Math.floor(xMin); x <= Math.ceil(xMax); x++) {
+                const px = toPlotX(x);
+                if (px < padding.left || px > canvasWidth - padding.right) continue;
+
+                ctx.beginPath();
+                ctx.moveTo(px, yZero - 5);
+                ctx.lineTo(px, yZero + 5);
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.fillText(x.toString(), px, yZero + 15);
+            }
+
+            // Y轴刻度
+            for (let y = Math.floor(yMin); y <= Math.ceil(yMax); y++) {
+                const py = toPlotY(y);
+                if (py < padding.top || py > canvasHeight - padding.bottom) continue;
+
+                ctx.beginPath();
+                ctx.moveTo(xZero - 5, py);
+                ctx.lineTo(xZero + 5, py);
+                ctx.stroke();
+
+                ctx.textAlign = 'right';
+                ctx.fillText(y.toString(), xZero - 8, py);
+            }
+
+            // 绘制函数曲线
+            ctx.strokeStyle = '#409eff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            let isFirstPoint = true;
+
+            for (let x = xMin; x <= xMax; x += 0.05) {
+                const y = calcFunc(x, funcStr);
+                if (isNaN(y) || !isFinite(y)) {
+                    isFirstPoint = true;
+                    continue;
+                }
+
+                const px = toPlotX(x);
+                const py = toPlotY(y);
+
+                if (isFirstPoint) {
+                    ctx.moveTo(px, py);
+                    isFirstPoint = false;
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.stroke();
+
+            // 绘制a、b点（仅有效点）
+            const fA = calcFunc(a, funcStr);
+            const fB = calcFunc(b, funcStr);
+            
+            if (!isNaN(fA) && isFinite(fA)) {
+                const aPx = toPlotX(a);
+                const aPy = toPlotY(fA);
+                
+                ctx.fillStyle = '#f56c6c';
+                ctx.beginPath();
+                ctx.arc(aPx, aPy, 6, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(`a = ${a} (f(a)=${fA.toFixed(2)})`, aPx + 8, aPy - 8);
+
+                ctx.strokeStyle = '#888888';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(aPx, aPy);
+                ctx.lineTo(aPx, yZero);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            if (!isNaN(fB) && isFinite(fB)) {
+                const bPx = toPlotX(b);
+                const bPy = toPlotY(fB);
+                
+                ctx.fillStyle = '#67c23a';
+                ctx.beginPath();
+                ctx.arc(bPx, bPy, 6, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(`b = ${b} (f(b)=${fB.toFixed(2)})`, bPx + 8, bPy - 8);
+
+                ctx.strokeStyle = '#888888';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(bPx, bPy);
+                ctx.lineTo(bPx, yZero);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            ctx.restore();
+        }
+
+        solveBtn.addEventListener('click', () => {
+            const epsilon = parseFloat(epsilonInput.value);
+            const a = parseFloat(aInput.value);
+            const b = parseFloat(bInput.value);
+            const funcStr = funcInput.value.trim();
+
+            if (isNaN(epsilon) || epsilon <= 0) {
+                showCheckResult('精确度必须是大于0的数字', 'error');
+                return;
+            }
+            if (isNaN(a) || isNaN(b) || a >= b) {
+                showCheckResult('区间输入错误: a必须是小于b的有效数字', 'error');
+                return;
+            }
+            if (!funcStr) {
+                showCheckResult('函数表达式不能为空', 'error');
+                return;
+            }
+
+            const fA = calcFunc(a, funcStr);
+            const fB = calcFunc(b, funcStr);
+            if (isNaN(fA) || isNaN(fB)) return;
+
+            if (fA * fB > 0) {
+                showCheckResult(`当前区间[${a}, ${b}]无零点，正在自动查找有效整数区间...`, 'info');
+                const validInterval = findValidIntegerInterval(funcStr);
+                
+                if (validInterval) {
+                    aInput.value = validInterval.a;
+                    bInput.value = validInterval.b;
+                    showCheckResult(`已自动找到有效整数区间[${validInterval.a}, ${validInterval.b}]，请重新点击"计算近似解"`, 'success');
+                } else {
+                    showCheckResult(`当前区间无零点，且在[-10,10]范围内未找到满足条件的整数区间（函数可能无实根）`, 'error');
+                }
+                resultArea.style.display = 'none';
+                return;
+            }
+
+            if (fA * fB === 0) {
+                const zeroPoint = fA === 0 ? a : b;
+                showCheckResult(`找到精确零点: x = ${zeroPoint}`, 'success');
+                resultText.textContent = `精确零点: x = ${zeroPoint}（无需近似）`;
+                resultArea.style.display = 'block';
+                processContent.innerHTML = `找到精确零点 x=${zeroPoint}，无需迭代计算`;
+                drawGraph(a, b, funcStr);
+                return;
+            }
+
+            let left = a;
+            let right = b;
+            let process = [];
+            let step = 1;
+
+            while (Math.abs(right - left) >= epsilon) {
+                const mid = (left + right) / 2;
+                const fMid = calcFunc(mid, funcStr);
+                const fLeft = calcFunc(left, funcStr);
+                process.push(`步骤${step}: 区间[${left.toFixed(6)}, ${right.toFixed(6)}]，中点x=${mid.toFixed(6)}，f(x)=${fMid.toFixed(6)}`);
+
+                if (fMid === 0) {
+                    left = mid;
+                    right = mid;
+                    break;
+                } else if (fLeft * fMid < 0) {
+                    right = mid;
+                } else {
+                    left = mid;
+                }
+                step++;
+            }
+
+            processContent.innerHTML = process.join('<br>');
+            drawGraph(a, b, funcStr);
+
+            const approxRoot = left.toFixed(6);
+            const intervalLen = Math.abs(right - left).toFixed(6);
+            resultText.textContent = `近似解: x = ${approxRoot}（最终区间长度: ${intervalLen} < 精确度 ${epsilon}）`;
+            resultArea.style.display = 'block';
+
+            showCheckResult('二分法计算完成，已得到满足精确度的近似解', 'success');
+        });
+
+        showGraph.addEventListener('change', () => {
+            const { a, b, funcStr } = lastDrawData;
+            drawGraph(a, b, funcStr);
+        });
+
+        showProcess.addEventListener('change', () => {
+            processArea.style.display = showProcess.checked ? 'block' : 'none';
+        });
+
+        window.addEventListener('resize', () => {
+            if (showGraph.checked) {
+                const { a, b, funcStr } = lastDrawData;
+                drawGraph(a, b, funcStr);
+            }
+        });
+    </script>
+</body>
+</html>
